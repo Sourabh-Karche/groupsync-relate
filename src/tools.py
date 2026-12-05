@@ -32,7 +32,7 @@ def get_project_board(project_id: str, sprint_id: str | None = None, db_path: st
         RETURN sp.id AS id, sp.name AS name, sp.goal AS goal, sp.status AS status
         ORDER BY sp.id
         """,
-        {"project_id", project_id}, db_path=db_path, read_only=True
+        {"project_id": project_id}, db_path=db_path, read_only=True
     )
     
     if sprint_id:
@@ -60,7 +60,7 @@ def get_project_board(project_id: str, sprint_id: str | None = None, db_path: st
     else:
         tasks = run_query(
             """
-            MATCH (t: Task)-[:IN_PROJECT]->(p: Project {id: $project_id}),
+            MATCH (t: Task)-[:IN_PROJECT]->(p: Project {id: $project_id})
             OPTIONAL MATCH (t)-[:IN_SPRINT]->(sp: Sprint)
             OPTIONAL MATCH (owner: Student)-[:OWNS]->(t)
             OPTIONAL MATCH (t)-[:PRODUCES]->(d: Deliverable)
@@ -138,8 +138,9 @@ def find_unblocked_tasks(project_id: str, db_path: str = RELATE_DB_PATH) -> list
         WITH t, count(blocker) AS open_blockers
         WHERE open_blockers = 0
         OPTIONAL MATCH (owner: Student)-[:OWNS]->(t)
-        OPTIONAL MATCH (t)-[:IN_PROJECT]->(sp: Sprint)
+        OPTIONAL MATCH (t)-[:IN_SPRINT]->(sp: Sprint)
         RETURN t.id AS id,
+            t.title AS title,
             t.status AS status,
             t.priority AS priority,
             t.eta AS eta,

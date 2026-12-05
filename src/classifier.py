@@ -48,4 +48,30 @@ def parse_classifier_output(raw_text: str) -> ChatDecision:
         lines = [line for line in cleaned.splitlines() if not line.strip().startswith("```")]
         cleaned = "\n".join(lines).strip()
     data = json.loads(cleaned)
+    
+    if isinstance(data, dict):
+        data.setdefault("reply", "Updated the project graph based on your message.")
+        data.setdefault("reason", "Classified from chat message.")
+        data.setdefault("confidence", 0.5)
+        
+        for field in ("target_task_id", "proposed_status", "proposed_eta"):
+            if field in data:
+                data[field] = _clean_nullable_str(data[field])
+        
+        if data.get("action") == "skip":
+            data["target_task_id"] = None
+            data["proposed_status"] = None
+            data["proposed_eta"] = None
+    
     return ChatDecision.model_validate(data)
+
+def _clean_nullable_str(val: object) -> str | None:
+    if val is None:
+        return None
+    if isinstance(val, str):
+        cleaned = val.strip()
+        if cleaned.lower() in {"", "null", "none", "n/a"}:
+            return None
+        return cleaned
+    return str(val)
+
