@@ -1,4 +1,4 @@
-relate>=0.1.0
+relate-db==1.5.0
 streamlit>=1.36.0
 pydantic>=2.7.0
 requests>=2.31.0
