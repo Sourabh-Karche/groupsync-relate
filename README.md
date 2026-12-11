@@ -87,12 +87,12 @@ python -m src.seed
 ### 4. Run Automated Tests
 Verify `skip`, `read_only`, and `update` classification and graph guardrails:
 ```bash
-pytest
+python -m tests.test_agent_e2e
 ```
 
 ### 5. Launch the Streamlit Workspace
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 Open the local URL printed by Streamlit (typically `http://localhost:8501`).
 
